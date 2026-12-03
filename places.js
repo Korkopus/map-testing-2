@@ -1,14 +1,11 @@
-// Your map locations. Add, remove, or edit entries here.
-// Tip: to get coordinates, right-click any spot in Google Maps
-// and click the numbers at the top of the menu to copy them.
-
 const places = [
   {
     name: "Eiffel Tower",
     lat: 48.8584,
     lng: 2.2945,
     category: "Landmark",
-    description: "Iconic iron tower in Paris, France."
+    description: "Iconic iron tower in Paris, France.",
+    photo: "Badge.png"
   },
   {
     name: "Borobudur Temple",
