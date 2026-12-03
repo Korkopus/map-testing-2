@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Interactive Map</title>
+
+  <!-- Leaflet map library (loaded from the web, nothing to download) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    header {
+      background: #1f3a5f; color: #fff; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    header h1 { font-size: 1.15rem; margin: 0; }
+    header select { padding: 6px; border-radius: 6px; border: none; }
+    #map { height: calc(100% - 52px); }
+    .popup-title { font-weight: 600; margin-bottom: 4px; }
+    .popup-category { font-size: 0.8rem; color: #666; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>My Interactive Map</h1>
+    <select id="filter">
+      <option value="all">Show all</option>
+    </select>
+  </header>
+  <div id="map"></div>
+
+  <!-- Your locations live in this file -->
+  <script src="places.js"></script>
+
+  <script>
+    // 1. Create the map. Change these numbers to set the starting view:
+    //    [latitude, longitude], zoom level (1 = whole world, 18 = street)
+    const map = L.map('map').setView([20, 0], 2);
+
+    // 2. Background maps (all free, no API key needed).
+    //    A switcher in the top-right corner lets viewers change between them.
+    const streets = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: 'Tiles &copy; Esri'
+    });
+    const satellite = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: 'Tiles &copy; Esri'
+    });
+    // OpenStreetMap works once the map is online (on GitHub Pages),
+    // but blocks pages opened directly from your computer.
+    const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    });
+
+    streets.addTo(map); // the default background
+    L.control.layers({
+      "Streets": streets,
+      "Satellite": satellite,
+      "OpenStreetMap (online only)": osm
+    }).addTo(map);
+
+    // 3. Colors for each category (add your own categories here)
+    const colors = {
+      "Landmark": "#e63946",
+      "Nature": "#2a9d8f",
+      "Food": "#f4a261"
+    };
+
+    // 4. Add a marker for every place in places.js
+    const markers = [];
+    places.forEach(place => {
+      const marker = L.circleMarker([place.lat, place.lng], {
+        radius: 9,
+        color: "#fff",
+        weight: 2,
+        fillColor: colors[place.category] || "#555",
+        fillOpacity: 0.9
+      }).bindPopup(
+        `<div class="popup-title">${place.name}</div>
+         <div class="popup-category">${place.category}</div>
+         <p>${place.description}</p>`
+      );
+      marker.category = place.category;
+      marker.addTo(map);
+      markers.push(marker);
+    });
+
+    // 5. Fill the dropdown with categories and make it filter markers
+    const filter = document.getElementById('filter');
+    [...new Set(places.map(p => p.category))].forEach(cat => {
+      filter.add(new Option(cat, cat));
+    });
+    filter.addEventListener('change', () => {
+      markers.forEach(m => {
+        const show = filter.value === 'all' || m.category === filter.value;
+        show ? m.addTo(map) : map.removeLayer(m);
+      });
+    });
+
+    // 6. Zoom the map to fit all markers
+    if (markers.length) {
+      map.fitBounds(L.featureGroup(markers).getBounds().pad(0.2));
+    }
+  </script>
+</body>
+</html>
